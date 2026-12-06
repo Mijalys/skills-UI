@@ -119,9 +119,9 @@ p { margin: 0 0 1em; }
 }
 .badge-nuevo { background: var(--mint); color: #114a2a; }
 .badge-seminuevo { background: var(--cyan); color: var(--blue-ink); }
-.badge-oferta { background: var(--ink); color: var(--pale); }
 .badge-soft { background: var(--surface-2); color: var(--ink-2); }
 .badge-agotado { background: #fde2e1; color: #8a1f15; }
+.badge-oferta { background: var(--ink); color: var(--pale); }
 
 /* Tarjetas */
 .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }

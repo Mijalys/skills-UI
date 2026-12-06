@@ -9,7 +9,7 @@ const jsonLd = {
   mainEntity: { '@type': 'ItemList', itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/producto/${p.slug}/`, name: p.name })) },
 };
 ---
-<Base title="Tienda · Todos los productos" description="Catálogo completo de celulares, laptops, consolas, zapatillas y lentes de sol 100 % originales. Filtra por categoría y condición: nuevo sellado o seminuevo certificado." jsonLd={jsonLd}>
+<Base title="Tienda · Todos los productos" description="Catálogo completo de celulares, consolas, videojuegos, zapatillas, accesorios y accesorios para auto. Filtra por categoría y por condición: nuevo o seminuevo." jsonLd={jsonLd}>
   <Breadcrumbs items={[{ name: 'Tienda' }]} />
   <div class="container page-hero">
     <h1>Toda la tienda</h1>
@@ -21,8 +21,8 @@ const jsonLd = {
     <div class="flex" data-filter-bar>
       <span class="small muted">Condición:</span>
       <button class="badge badge-soft is-on" type="button" data-filter="all">Todas</button>
-      <button class="badge badge-nuevo" type="button" data-filter="nuevo">Nuevo sellado</button>
-      <button class="badge badge-seminuevo" type="button" data-filter="seminuevo">Seminuevo certificado</button>
+      <button class="badge badge-nuevo" type="button" data-filter="nuevo">Nuevo</button>
+      <button class="badge badge-seminuevo" type="button" data-filter="seminuevo">Seminuevo</button>
     </div>
   </div>
   <div class="container section-tight" style="padding-top:0">

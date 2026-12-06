@@ -3,9 +3,9 @@ export const SITE = {
   name: 'Urbantecstore',
   shortName: 'Urbantecstore',
   url: 'https://urbantecstore.com',
-  tagline: 'Tecnología, zapatillas y lentes 100 % originales con garantía escrita.',
+  tagline: 'Celulares, consolas, videojuegos, zapatillas y accesorios, con garantía escrita.',
   description:
-    'Tienda online en Perú de celulares, laptops, consolas, zapatillas y lentes de sol 100 % originales, nuevos sellados o seminuevos certificados. Garantía escrita de 6 meses y envíos a todo el Perú.',
+    'Tienda online en Perú de celulares, consolas, videojuegos, zapatillas y accesorios. Cada producto indica su estado exacto y su garantía escrita. Envíos a todo el Perú.',
   whatsapp: '51930999527',
   whatsappDisplay: '+51 930 999 527',
   // Pendiente: activa Email Routing en Cloudflare y luego escribe aquí el correo.

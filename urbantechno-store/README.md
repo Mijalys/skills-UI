@@ -1,6 +1,6 @@
 # Urbantecstore
 
-Tienda online de urbantecstore.com (Perú): celulares, laptops, consolas, zapatillas y lentes de sol.
+Tienda online de urbantecstore.com (Perú): celulares, consolas, videojuegos, zapatillas, accesorios y accesorios para auto.
 Sitio estático en Astro servido por un Worker de Cloudflare, con pedidos por WhatsApp.
 
 ```sh
@@ -15,13 +15,14 @@ npm run deploy    # compila, empaqueta y publica en Cloudflare (necesita CLOUDFL
 - **Datos de la tienda** (WhatsApp, correo, RUC, razón social, dirección, redes): `src/site.config.mjs`.
   Lo que está vacío no se muestra en la web.
 - **Catálogo**: `src/data/catalogo.csv`. Se abre en Excel o Google Sheets. Una fila por producto.
-  - `categoria`: celulares, laptops, consolas, zapatillas o lentes-de-sol.
-  - `condicion`: nuevo o seminuevo. Un seminuevo necesita `grado` A o B.
+  - `categoria`: celulares, zapatillas, consolas, videojuegos, accesorios o accesorios-auto.
+  - `condicion`: nuevo o seminuevo. `estado` es el texto que se muestra (p. ej. "Seminuevo en caja (9.5/10)").
+  - `garantia_meses`: se muestra en la ficha y en los datos para Google.
   - `precio_anterior`: solo si de verdad se cobró ese precio antes. Si no, déjalo vacío.
   - `stock`: con 0 el producto se muestra como agotado.
-  - `imagen_unsplash`: un ID de Unsplash (se muestra como "Foto referencial") o una foto propia
-    guardada en `public/fotos/` y escrita como `/fotos/nombre.jpg`.
-  - Listas dentro de una celda (especificaciones, incluye, tallas) se separan con ` | `.
+  - `tallas`: lista con `|` para zapatillas con tallas fijas. Vacío = el cliente escribe su talla (`nota_talla` lo explica).
+  - `imagen` y `galeria`: rutas en `public/fotos/`, p. ej. `/fotos/cel-sam-001.jpg`. Sin `imagen` se muestra "Foto pendiente".
+  - `destacado` (si) muestra el producto en la portada. `oferta` (si) muestra la etiqueta "Oferta".
   - Si una fila tiene un error, la compilación se detiene e indica la fila.
 - **Preguntas frecuentes**: `src/data/faq.ts`.
 - **Paleta y tipografía**: `src/styles/global.css`.

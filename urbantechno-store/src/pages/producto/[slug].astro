@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import Icons from '../../components/Icons.astro';
-import { products, categoryOf, isTech, img, soles, byCategory } from '../../data/products';
+import { products, categoryOf, isTech, img, soles, byCategory, conditionLabel } from '../../data/products';
 import { SITE, waLink } from '../../site.config.mjs';
 
 export function getStaticPaths() {
@@ -13,83 +13,113 @@ const { p } = Astro.props;
 const c = categoryOf(p.category);
 const tech = isTech(p.category);
 const related = byCategory(p.category).filter((x) => x.slug !== p.slug).slice(0, 4);
-const condText = p.condition === 'nuevo' ? 'Nuevo sellado' : `Seminuevo certificado · Grado ${p.grade}`;
-const gradeText = p.grade === 'A' ? 'Sin marcas visibles a 30 cm. Funciona como nuevo.' : p.grade === 'B' ? 'Micro marcas de uso en bordes o carcasa. Pantalla impecable y funcionamiento al 100 %.' : '';
-const title = `${p.name} ${p.condition === 'nuevo' ? 'nuevo sellado' : 'seminuevo certificado'} · ${soles(p.price)}`;
-const description = `${p.name} ${p.brand} ${condText.toLowerCase()} por ${soles(p.price)}. ${p.short} ${tech ? 'Garantía escrita de 6 meses.' : 'Autenticidad 100 % garantizada.'} Envíos a todo el Perú.`;
-const waMsg = `Hola, quiero comprar: ${p.name} (${condText}) a ${soles(p.price)}. ${p.sizes && p.sizes.length > 1 ? 'Talla: ___. ' : ''}¿Está disponible?`;
+const photos = p.image ? [p.image, ...p.gallery] : [];
+const shoes = p.category === 'zapatillas';
+const variableSize = shoes && p.sizes.length === 0;
+const estadoTxt = p.estado;
+const description = `${p.name}, ${p.brand}. ${estadoTxt}. ${p.short} Garantía de ${p.garantiaMeses} meses. Envíos a todo el Perú.`;
+const waMsg = `Hola, quiero comprar: ${p.name} (${estadoTxt}) a ${soles(p.price)} [${p.sku}].${variableSize ? ' Mi talla: ___.' : p.sizes.length > 1 ? ' Talla: ___.' : ''}${p.notaTalla && p.sizes.length > 1 ? ' Color: ___.' : ''} ¿Está disponible?`;
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'Product', name: p.name, brand: { '@type': 'Brand', name: p.brand }, image: img(p.image, 1200, 1200), description, sku: p.slug, category: c.name,
+  { '@context': 'https://schema.org', '@type': 'Product', name: p.name, brand: { '@type': 'Brand', name: p.brand }, sku: p.sku, mpn: p.sku,
+    ...(photos.length ? { image: photos.map((x) => `${SITE.url}${x}`) } : {}), description, category: c.name,
     offers: { '@type': 'Offer', url: `${SITE.url}/producto/${p.slug}/`, priceCurrency: 'PEN', price: p.price, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      itemCondition: p.condition === 'nuevo' ? 'https://schema.org/NewCondition' : 'https://schema.org/RefurbishedCondition', seller: { '@id': `${SITE.url}/#org` },
-      hasMerchantReturnPolicy: p.category === 'zapatillas'
-        ? { '@type': 'MerchantReturnPolicy', applicableCountry: 'PE', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 7, returnMethod: 'https://schema.org/ReturnByMail',
-            itemDefectReturnFees: 'https://schema.org/FreeReturn', customerRemorseReturnFees: 'https://schema.org/ReturnShippingFees', url: `${SITE.url}/ayuda/cambios-y-devoluciones/` }
-        : { '@type': 'MerchantReturnPolicy', applicableCountry: 'PE', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 2, returnMethod: 'https://schema.org/ReturnByMail',
-            itemDefectReturnFees: 'https://schema.org/FreeReturn', url: `${SITE.url}/ayuda/cambios-y-devoluciones/` },
-      ...(tech ? { warranty: { '@type': 'WarrantyPromise', durationOfWarranty: { '@type': 'QuantitativeValue', value: 6, unitCode: 'MON' } } } : {}) } },
+      itemCondition: p.condition === 'nuevo' ? 'https://schema.org/NewCondition' : 'https://schema.org/RefurbishedCondition',
+      seller: { '@id': `${SITE.url}/#org` },
+      hasMerchantReturnPolicy: shoes
+        ? { '@type': 'MerchantReturnPolicy', applicableCountry: 'PE', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 7, returnMethod: 'https://schema.org/ReturnByMail', customerRemorseReturnFees: 'https://schema.org/ReturnShippingFees', url: `${SITE.url}/ayuda/cambios-y-devoluciones/` }
+        : { '@type': 'MerchantReturnPolicy', applicableCountry: 'PE', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 2, returnMethod: 'https://schema.org/ReturnByMail', itemDefectReturnFees: 'https://schema.org/FreeReturn', url: `${SITE.url}/ayuda/cambios-y-devoluciones/` },
+      warranty: { '@type': 'WarrantyPromise', durationOfWarranty: { '@type': 'QuantitativeValue', value: p.garantiaMeses, unitCode: 'MON' } } } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url }, { '@type': 'ListItem', position: 2, name: c.name, item: `${SITE.url}/tienda/${c.slug}/` }, { '@type': 'ListItem', position: 3, name: p.name, item: `${SITE.url}/producto/${p.slug}/` } ] },
 ];
 ---
-<Base title={title} description={description} image={img(p.image, 1200, 630)} type="product" jsonLd={jsonLd}>
+<Base title={`${p.name} · ${soles(p.price)}`} description={description} image={photos[0] ? `${SITE.url}${photos[0]}` : undefined} type="product" jsonLd={jsonLd}>
   <Breadcrumbs items={[{ name: c.name, href: `/tienda/${c.slug}/` }, { name: p.name }]} />
   <article class="container pd">
     <div class="pd-media">
-      <img src={img(p.image, 1000, 1000)} srcset={`${img(p.image, 600, 600)} 600w, ${img(p.image, 1000, 1000)} 1000w`} sizes="(max-width: 900px) 100vw, 560px" alt={p.alt} width="1000" height="1000" fetchpriority="high" decoding="async" />
-      {p.stockPhoto ? <p class="small muted">Foto referencial: no es el equipo exacto. {p.condition === 'seminuevo' ? 'Antes de confirmar te enviamos por WhatsApp fotos reales del equipo que recibirás.' : 'Si quieres ver el producto real antes de comprar, pídenos fotos por WhatsApp.'}</p> : p.condition === 'seminuevo' && <p class="small muted">Foto del equipo real que recibirás.</p>}
+      {photos.length ? (
+        <>
+          <img class="pd-main" src={img(photos[0], 900, 900)} alt={p.alt} width="900" height="900" fetchpriority="high" decoding="async" data-main />
+          {photos.length > 1 && (
+            <div class="thumbs" role="group" aria-label="Más fotos del producto">
+              {photos.map((ph, i) => (
+                <button type="button" class="thumb" aria-label={`Foto ${i + 1}`} data-thumb={ph} aria-current={i === 0 ? 'true' : undefined}>
+                  <img src={ph} alt="" width="120" height="120" loading="lazy" decoding="async" />
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <div class="pd-pending"><span>Foto del producto pendiente</span></div>
+      )}
+      {photos.length ? <p class="small muted">Fotos del equipo que recibirás. Código de referencia: {p.sku}.</p> : <p class="small muted">Estamos preparando las fotos. Antes de confirmar tu compra te enviamos fotos reales por WhatsApp. Código de referencia: {p.sku}.</p>}
     </div>
+
     <div class="pd-info">
       <p class="pd-brand">{p.brand} · {c.name}</p>
       <h1>{p.name}</h1>
       <div class="flex">
-        <span class={`badge badge-${p.condition}`}>{condText}</span>
+        <span class={`badge badge-${p.condition}`}>{conditionLabel(p)}</span>
+        {p.oferta && <span class="badge badge-oferta">Oferta</span>}
         {p.stock === 0 && <span class="badge badge-agotado">Agotado</span>}
       </div>
-      <p class="pd-price"><span>{soles(p.price)}</span>{p.oldPrice && <s>{soles(p.oldPrice)}</s>}</p>
-      <p class="small muted">Impuestos incluidos. Envío se cotiza según tu ciudad.</p>
+      <p class="estado"><strong>Estado:</strong> {estadoTxt}</p>
+      <p class="pd-price"><span>{soles(p.price)}</span></p>
+      <p class="small muted">Impuestos incluidos. El envío se cotiza según tu ciudad.</p>
       <p class="lead">{p.short}</p>
-      {gradeText && <div class="grade"><strong>Estado estético grado {p.grade}:</strong> {gradeText}</div>}
 
-      {p.sizes && p.sizes.length > 1 && (
+      {p.stock > 0 && shoes && variableSize && (
         <div class="field">
-          <label for="size">Talla (US)</label>
-          <select id="size" class="input" data-size required>
+          <label for="talla">Tu talla (US)</label>
+          <input class="input" id="talla" data-size maxlength="6" placeholder="Ej. 41" autocomplete="off" required />
+          <span class="hint">{p.notaTalla || 'Indica tu talla. Si hay que confirmarla, te escribimos por WhatsApp.'}</span>
+        </div>
+      )}
+      {p.stock > 0 && shoes && p.sizes.length === 1 && (
+        <>
+          <p class="talla-fija"><strong>Talla:</strong> US {p.sizes[0]}</p>
+          <input type="hidden" data-size value={p.sizes[0]} />
+        </>
+      )}
+      {p.stock > 0 && shoes && p.sizes.length > 1 && (
+        <div class="field">
+          <label for="talla">Talla (US)</label>
+          <select id="talla" class="input" data-size required>
             <option value="">Elige tu talla</option>
             {p.sizes.map((s) => <option value={s}>{s}</option>)}
           </select>
-          <span class="hint">¿Dudas con la talla? Escríbenos y te ayudamos antes de comprar.</span>
+          {p.notaTalla && <span class="hint">{p.notaTalla}</span>}
         </div>
       )}
 
       <div class="pd-ctas">
         {p.stock === 0 ? (
-          <a class="btn btn-wa btn-block" href={waLink(`Hola, ¿cuándo vuelven a tener ${p.name}?`)} target="_blank" rel="noopener"><Icons name="wa" />Avísame cuando llegue</a>
+          <a class="btn btn-wa btn-block" href={waLink(`Hola, ¿cuándo vuelven a tener ${p.name} [${p.sku}]?`)} target="_blank" rel="noopener"><Icons name="wa" />Avísame cuando llegue</a>
         ) : (<>
-        <button class="btn btn-primary btn-block" type="button" data-add data-slug={p.slug} data-name={p.name} data-price={p.price} data-image={img(p.image, 200, 200)}><Icons name="cart" />Agregar al carrito</button>
-        <a class="btn btn-wa btn-block" href={waLink(waMsg)} target="_blank" rel="noopener"><Icons name="wa" />Comprar por WhatsApp</a>
+          <button class="btn btn-primary btn-block" type="button" data-add data-slug={p.slug} data-name={p.name} data-price={p.price} data-image={photos[0] ? photos[0] : '/favicon.svg'}><Icons name="cart" />Agregar al carrito</button>
+          <a class="btn btn-wa btn-block" href={waLink(waMsg)} target="_blank" rel="noopener"><Icons name="wa" />Comprar por WhatsApp</a>
         </>)}
       </div>
       <p class="toast" data-toast hidden>Agregado al carrito. <a href="/carrito/">Ver carrito</a></p>
 
       <ul class="pd-trust">
-        <li><Icons name="shield" />{tech ? 'Garantía escrita de 6 meses' : 'Autenticidad 100 % garantizada'}</li>
+        <li><Icons name="shield" />Garantía de {p.garantiaMeses} meses desde que lo recibes</li>
         <li><Icons name="truck" />Envío a todo el Perú con código de seguimiento</li>
         <li><Icons name="pay" />Yape, Plin, Agora, transferencia o tarjeta</li>
         <li><Icons name="box" />Revisa tu paquete: 48 h para reportar errores</li>
       </ul>
 
-      <details class="faq" open><summary>Qué incluye</summary><ul class="check">{p.includes.map((i) => <li>{i}</li>)}</ul><br /></details>
-      <details class="faq"><summary>Especificaciones</summary><ul class="specs">{p.specs.map((s) => <li>{s}</li>)}</ul></details>
-      <details class="faq"><summary>{tech ? 'Garantía y qué no cubre' : 'Garantía de autenticidad'}</summary>
-        {tech ? (<>
-          <p>Seis meses desde la recepción por fallas técnicas internas o defectos de fábrica. Evaluación en 3 a 7 días hábiles; reparación, reemplazo o devolución del dinero.</p>
-          <p>No cubre: golpes o pantalla rota, líquidos, apertura por terceros, cargadores genéricos, desgaste normal de batería, bloqueos de cuentas. <a href="/ayuda/garantia/">Ver garantía completa</a>.</p>
-        </>) : (<p>Garantizamos que el producto es 100 % original y llega sin defectos de fabricación. <a href="/ayuda/cambios-y-devoluciones/">Ver cambios y devoluciones</a>.</p>)}
+      {p.description && (
+        <details class="faq" open><summary>Descripción</summary><div class="desc">{p.description.split('\n').filter(Boolean).map((l) => <p>{l}</p>)}</div></details>
+      )}
+      <details class="faq"><summary>Garantía{tech ? ' y qué no cubre' : ''}</summary>
+        <p>Garantía de {p.garantiaMeses} meses desde la recepción del producto. <a href="/ayuda/garantia/">Ver condiciones</a>.</p>
+        {tech && <p>No cubre golpes o pantalla rota, líquidos, apertura por terceros, cargadores genéricos, desgaste normal de batería ni bloqueos de cuentas.</p>}
       </details>
       <details class="faq"><summary>Envíos y cambios</summary>
         <p>Enviamos a todo el Perú. El plazo depende de tu ciudad y te damos el código de seguimiento al despachar.</p>
-        {p.category === 'zapatillas' ? <p>Cambio de talla o modelo en 7 días calendario: sin uso, con caja y etiquetas intactas, sujeto a stock. El envío del cambio lo pagas tú.</p> : <p>No hay devolución por cambio de opinión una vez abierto el sello o usado el artículo. Si llega distinto o con falla evidente, repórtalo en 48 h y asumimos los envíos.</p>}
+        {shoes ? <p>Cambio de talla o modelo en 7 días calendario: sin uso, con caja y etiquetas intactas, sujeto a stock. El envío del cambio lo pagas tú.</p> : <p>No hay devolución por cambio de opinión una vez abierto el sello o usado el artículo. Si llega distinto o con falla evidente, repórtalo en 48 h y asumimos los envíos.</p>}
       </details>
     </div>
   </article>
@@ -104,12 +134,18 @@ const jsonLd = [
 <style>
   .pd { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 16px 0 48px; align-items: start; }
   .pd-media { position: sticky; top: 90px; }
-  .pd-media img { border-radius: var(--radius); aspect-ratio: 1; object-fit: cover; background: var(--surface); margin-bottom: 10px; }
+  .pd-main { border-radius: var(--radius); aspect-ratio: 1; object-fit: cover; background: var(--surface); width: 100%; margin-bottom: 10px; }
+  .pd-pending { border-radius: var(--radius); aspect-ratio: 1; display: grid; place-items: center; background: linear-gradient(135deg, var(--surface-2), var(--surface)); margin-bottom: 10px; }
+  .pd-pending span { border: 2px dashed var(--line); border-radius: var(--radius-sm); padding: 18px 22px; background: #fff; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+  .thumb { padding: 0; border: 2px solid transparent; border-radius: 12px; overflow: hidden; background: var(--surface); cursor: pointer; aspect-ratio: 1; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb[aria-current="true"] { border-color: var(--ink); }
   .pd-brand { margin: 0 0 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.85rem; color: var(--ink-3); }
-  .pd h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: 14px; }
-  .pd-price { margin: 18px 0 2px; display: flex; gap: 12px; align-items: baseline; font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; line-height: 1; }
-  .pd-price s { font-size: 1.3rem; font-weight: 600; color: var(--ink-3); }
-  .grade { background: var(--surface-2); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 18px; }
+  .pd h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin: 10px 0 14px; }
+  .estado { margin: 14px 0 0; }
+  .pd-price { margin: 14px 0 2px; display: flex; gap: 12px; align-items: baseline; font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; line-height: 1; }
+  .talla-fija { margin: 14px 0; font-size: 1.1rem; }
   .pd-ctas { display: grid; gap: 10px; margin: 8px 0 12px; }
   .pd-ctas :global(svg) { width: 20px; height: 20px; }
   .btn-wa :global(svg) { fill: currentColor; }
@@ -117,7 +153,17 @@ const jsonLd = [
   .pd-trust { list-style: none; margin: 16px 0 24px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
   .pd-trust li { display: flex; gap: 10px; align-items: center; font-weight: 500; }
   .pd-trust :global(svg) { width: 20px; height: 20px; color: var(--blue-deep); flex: none; }
-  .specs { margin: 0 0 18px; padding-left: 20px; color: var(--ink-2); }
+  .desc p { margin: 0 0 12px; color: var(--ink-2); }
   .is-error { border-color: var(--danger) !important; }
   @media (max-width: 900px) { .pd { grid-template-columns: 1fr; gap: 24px; } .pd-media { position: static; } }
 </style>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-thumb]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const main = document.querySelector<HTMLImageElement>('[data-main]');
+      if (main) main.src = btn.dataset.thumb!;
+      document.querySelectorAll('[data-thumb]').forEach((b) => b.removeAttribute('aria-current'));
+      btn.setAttribute('aria-current', 'true');
+    });
+  });
+</script>

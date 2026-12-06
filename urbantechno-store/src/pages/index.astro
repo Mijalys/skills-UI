@@ -9,13 +9,13 @@ import { SITE } from '../site.config.mjs';
 const featured = products.filter((p) => p.featured);
 const homeFaqs = faqs.slice(0, 5);
 ---
-<Base title={`${SITE.name} · Celulares, laptops, consolas y zapatillas originales en Perú`} description={SITE.description} jsonLd={faqJsonLd(homeFaqs)}>
+<Base title={`${SITE.name} · Celulares, consolas, videojuegos y zapatillas en Perú`} description={SITE.description} jsonLd={faqJsonLd(homeFaqs)}>
   <section class="hero">
     <div class="container hero-grid">
       <div class="hero-copy">
         <span class="eyebrow">Tienda online · Envíos a todo el Perú</span>
         <h1>Tecnología original.<br /><span class="hl">Garantía real.</span></h1>
-        <p class="lead">Celulares, laptops, consolas, zapatillas y lentes de sol 100 % originales. Nuevos sellados o seminuevos certificados, con garantía escrita de 6 meses.</p>
+        <p class="lead">Celulares, consolas, videojuegos, zapatillas y accesorios. Cada ficha indica el estado exacto del producto y su garantía por escrito.</p>
         <div class="flex">
           <a class="btn btn-primary" href="/tienda/">Ver la tienda <Icons name="arrow" /></a>
           <a class="btn btn-light" href="/tienda/celulares/">Celulares</a>
@@ -51,7 +51,7 @@ const homeFaqs = faqs.slice(0, 5);
 
   <section class="section">
     <div class="container">
-      <div class="section-head"><div><span class="eyebrow">Selección</span><h2>Lo más pedido</h2></div><a href="/tienda/">Ver todos los productos</a></div>
+      <div class="section-head"><div><span class="eyebrow">Selección</span><h2>Destacados</h2></div><a href="/tienda/">Ver todos los productos</a></div>
       <div class="grid grid-4">{featured.map((p) => <ProductCard p={p} />)}</div>
     </div>
   </section>
@@ -59,21 +59,17 @@ const homeFaqs = faqs.slice(0, 5);
   <section class="section cond">
     <div class="container cond-grid">
       <div>
-        <span class="eyebrow">Dos condiciones, una sola promesa</span>
-        <h2>Nuevo sellado o seminuevo certificado</h2>
-        <p class="lead">Cada producto dice claramente en qué estado está. No hay sorpresas al abrir el paquete.</p>
+        <span class="eyebrow">Estado claro</span>
+        <h2>Nuevo o seminuevo</h2>
+        <p class="lead">Cada ficha dice el estado tal cual está el producto. No hay sorpresas al abrir el paquete.</p>
         <div class="cond-cards">
           <div class="cond-card">
-            <span class="badge badge-nuevo">Nuevo sellado</span>
-            <p>Caja cerrada de fábrica, sin uso y con todos los accesorios originales.</p>
+            <span class="badge badge-nuevo">Nuevo</span>
+            <p>Producto sin uso. La ficha indica si viene en caja y qué incluye.</p>
           </div>
           <div class="cond-card">
-            <span class="badge badge-seminuevo">Seminuevo certificado</span>
-            <p>Revisado técnica y estéticamente por nuestro equipo. Batería, pantalla, puertos y cuentas verificados. Estado detallado en cada ficha.</p>
-            <ul class="small">
-              <li><strong>Grado A</strong>: sin marcas visibles a 30 cm.</li>
-              <li><strong>Grado B</strong>: micro marcas de uso en bordes o carcasa, pantalla impecable.</li>
-            </ul>
+            <span class="badge badge-seminuevo">Seminuevo</span>
+            <p>Producto usado en buen estado. La ficha indica el estado exacto, por ejemplo "Como nuevo (10/10)" o "Buen estado".</p>
           </div>
         </div>
       </div>
